@@ -6,7 +6,7 @@
     <title>botobotobotikbot</title>
     <style>
         * { margin: 0; padding: 0; }
-        body { background: #ffffff; overflow: hidden; }
+        body { background: #ffffff; overflow: hidden; position: relative; }
         .header { width: 100%; height: 50px; background: #8B0000; display: flex; align-items: center; position: fixed; top: 0; left: 0; z-index: 1000; opacity: 0; transition: opacity 0.5s ease; }
         .header.visible { opacity: 1; }
         .header-left { color: #fff; font-size: 18px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; margin-left: 20px; user-select: none; }
@@ -46,7 +46,7 @@
         .back-btn { position: absolute; bottom: 40px; padding: 15px 50px; background: #8B0000; color: #fff; border: none; border-radius: 50px; font-size: 18px; font-weight: 600; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.3s ease; }
         .back-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(139,0,0,0.3); }
         .back-btn:active { transform: translateY(0); }
-        .ai-btn { display: flex; align-items: center; gap: 8px; padding: 14px 28px; background: #8B0000; color: #fff; border: none; border-radius: 16px; font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; user-select: none; white-space: nowrap; box-shadow: 0 4px 15px rgba(139,0,0,0.3); position: fixed; bottom: 30px; right: 30px; z-index: 999; }
+        .ai-btn { display: flex; align-items: center; gap: 8px; padding: 14px 28px; background: #8B0000; color: #fff; border: none; border-radius: 16px; font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; user-select: none; white-space: nowrap; box-shadow: 0 4px 15px rgba(139,0,0,0.3); position: absolute; top: 55px; right: 20px; }
         .ai-btn:hover { background: #a00000; transform: scale(1.08); box-shadow: 0 6px 20px rgba(139,0,0,0.4); }
         .ai-btn:active { transform: scale(0.95); }
         .ai-btn span.emoji { font-size: 24px; }
