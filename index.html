@@ -46,7 +46,7 @@
         .back-btn { position: absolute; bottom: 40px; padding: 15px 50px; background: #8B0000; color: #fff; border: none; border-radius: 50px; font-size: 18px; font-weight: 600; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.3s ease; }
         .back-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(139,0,0,0.3); }
         .back-btn:active { transform: translateY(0); }
-        .ai-btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: #fff; color: #8B0000; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; user-select: none; white-space: nowrap; }
+        .ai-btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: #fff; color: #8B0000; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; user-select: none; white-space: nowrap; margin-right: 10px; z-index: 1001; }
         .ai-btn:hover { background: #f0f0f0; transform: scale(1.05); }
         .ai-btn:active { transform: scale(0.95); }
         .ai-btn span.emoji { font-size: 22px; }
@@ -83,11 +83,11 @@
         <div class="header-icon" id="iconBtn" onclick="showOverlay()">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         </div>
+        <button class="ai-btn" id="aiBtn" onclick="openAiChat()" style="display:none;">
+            <span class="emoji">🤖</span>
+            <span>AI agent</span>
+        </button>
     </div>
-    <button class="ai-btn" id="aiBtn" onclick="openAiChat()" style="display:none;">
-        <span class="emoji">🤖</span>
-        <span>AI agent</span>
-    </button>
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal">
             <h2 id="modalTitle">Регистрация</h2>
