@@ -268,26 +268,48 @@
     function openSupport() { document.getElementById('supportOverlay').classList.add('active'); }
     function closeSupport() { document.getElementById('supportOverlay').classList.remove('active'); }
     const SEARCH_ENGINES = [
-        'https://searx.be/search?q=',
-        'https://search.sapti.me/search?q=',
-        'https://priv.au/search?q=',
-        'https://searx.tiekoetter.com/search?q='
+        'https://search.ononoki.org/search?q=',
+        'https://paulgo.io/search?q=',
+        'https://ersei.net/search?q=',
+        'https://searx.work/search?q=',
+        'https://searxng.site/search?q='
     ];
+    const KNOWLEDGE = {
+        'как дела': 'Нормально, братан! Я же бот, у меня всё чётко. А у тебя как?',
+        'как ты': 'Да я норм, пацан. Бот так бот, но зато надёжный. Ты как?',
+        'привет': 'Здарова, братан! Рад тебя видеть, чё надо?',
+        'здравствуй': 'Здравствуй, брат! Чём могу помочь, скажи без проблем.',
+        'кто ты': 'Я такой пацан-бот, братан. Ищу инфу в интернете и отвечаю чётко и по делу. Вот такой я.',
+        'что ты умеешь': 'Я могу искать инфу в интернете, брат. Спроси что угодно — и я найду. Отвечаю чётко и по делу, без воды.',
+        'что это': 'Это сайт для автоответчика, братан. Тут можно зарегаться и общаться с ботом. Всё просто, как три рубля.',
+        'спасибо': 'Да не за что, братан! Всегда рад помочь, обращайся.',
+        'пока': 'Давай, брат! Если что — я тут, не стесняйся.',
+        'кто создал': 'Меня сделал Barberzhon, пацан. Он и настроил всё. Красава, короче.',
+        'что такое': 'Слушай, братан, давай конкретнее. Что именно тебя интересует? Я найду инфу по любому вопросу.',
+        'сколько': 'Короче, брат, давай конкретнее — сколько чего? Я поищу в интернете и скажу чётко.',
+    };
     async function searchWeb(query) {
         for (const engine of SEARCH_ENGINES) {
             try {
-                const resp = await fetch(engine + encodeURIComponent(query) + '&format=json', {
-                    headers: { 'Accept': 'application/json' }
+                const resp = await fetch(engine + encodeURIComponent(query), {
+                    headers: { 'Accept': 'text/html' }
                 });
                 if (resp.ok) {
-                    const data = await resp.json();
-                    if (data.results && data.results.length > 0) {
-                        return data.results.slice(0, 5).map(r => ({
-                            title: r.title || '',
-                            snippet: r.content || '',
-                            url: r.url || ''
-                        }));
-                    }
+                    const html = await resp.text();
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const results = [];
+                    const items = doc.querySelectorAll('.result, .search-result, [class*="result"], article, .card');
+                    items.forEach((item, i) => {
+                        if (i >= 5) return;
+                        const title = item.querySelector('a')?.textContent || item.querySelector('h3, h2, .title')?.textContent || '';
+                        const snippet = item.querySelector('p, .snippet, .content, .description')?.textContent || '';
+                        const url = item.querySelector('a')?.href || '';
+                        if (title && title.length > 3) {
+                            results.push({ title: title.trim(), snippet: snippet.trim().substring(0, 200), url: url });
+                        }
+                    });
+                    if (results.length > 0) return results;
                 }
             } catch (e) { continue; }
         }
@@ -297,8 +319,6 @@
         if (!results || results.length === 0) {
             return 'Слушай, братан, я поискал по всем источникам, но ничего чёткого не нашёл. Попробуй переформулировать вопрос, ок?';
         }
-        let snippets = results.map(r => r.snippet).filter(s => s.length > 30);
-        if (snippets.length === 0) snippets = results.map(r => r.title);
         let summary = 'Короче, пацан, я нашёл инфу по твоему запросу "' + query + '". ';
         summary += 'Вот что говорят источники:\n\n';
         results.forEach((r, i) => {
@@ -312,7 +332,7 @@
         const input = document.getElementById('chatInput');
         const messages = document.getElementById('chatMessages');
         const sendBtn = document.querySelector('.chat-send-btn');
-        const text = input.value.trim();
+        const text = input.value.trim().toLowerCase();
         if (!text) return;
         const userDiv = document.createElement('div');
         userDiv.className = 'chat-msg user';
@@ -321,6 +341,17 @@
         input.value = '';
         sendBtn.disabled = true;
         messages.scrollTop = messages.scrollHeight;
+        for (const key in KNOWLEDGE) {
+            if (text.includes(key)) {
+                const botDiv = document.createElement('div');
+                botDiv.className = 'chat-msg bot';
+                botDiv.innerHTML = '<div class="chat-bubble">' + KNOWLEDGE[key] + '</div>';
+                messages.appendChild(botDiv);
+                messages.scrollTop = messages.scrollHeight;
+                sendBtn.disabled = false;
+                return;
+            }
+        }
         const loadingDiv = document.createElement('div');
         loadingDiv.className = 'chat-msg bot';
         loadingDiv.innerHTML = '<div class="chat-bubble">Ищу инфу, братан...</div>';
@@ -328,8 +359,8 @@
         messages.scrollTop = messages.scrollHeight;
         try {
             const results = await searchWeb(text);
-            const reply = summarizeResults(results, text);
             messages.removeChild(loadingDiv);
+            const reply = summarizeResults(results, text);
             const botDiv = document.createElement('div');
             botDiv.className = 'chat-msg bot';
             botDiv.innerHTML = '<div class="chat-bubble">' + reply.replace(/\n/g, '<br>') + '</div>';
