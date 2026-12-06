@@ -166,8 +166,6 @@
     if (session) {
         document.getElementById('headerNick').textContent = session.nick;
         document.getElementById('headerNick').style.display = 'block';
-        document.getElementById('aiBtn').style.display = 'flex';
-        document.getElementById('supportBtn').style.display = 'flex';
     } else {
         const users = getUsers();
         let found = false;
@@ -267,6 +265,15 @@
     function closeAiChat() { document.getElementById('chatOverlay').classList.remove('active'); }
     function openSupport() { document.getElementById('supportOverlay').classList.add('active'); }
     function closeSupport() { document.getElementById('supportOverlay').classList.remove('active'); }
+    const loader = document.getElementById('loader');
+    const observer = new MutationObserver(() => {
+        if (!loader || loader.classList.contains('hidden')) {
+            document.getElementById('aiBtn').style.display = 'flex';
+            document.getElementById('supportBtn').style.display = 'flex';
+            observer.disconnect();
+        }
+    });
+    observer.observe(loader, { attributes: true, attributeFilter: ['class'] });
     const KNOWLEDGE = [
         { keys: ['как дела', 'как ты', 'как поживаешь', 'что нового'], ans: 'Нормально, братан! Я же бот, у меня всё чётко. А у тебя как?' },
         { keys: ['привет', 'здарова', 'здравствуй', 'хай', 'хеллоу', 'hello', 'hi'], ans: 'Здарова, братан! Рад тебя видеть, чё надо?' },
