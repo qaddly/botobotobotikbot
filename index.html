@@ -274,40 +274,6 @@
         'https://searx.work/search?q=',
         'https://searxng.site/search?q='
     ];
-    const KNOWLEDGE = {
-        'как дела': 'Нормально, братан! Я же бот, у меня всё чётко. А у тебя как?',
-        'как ты': 'Да я норм, пацан. Бот так бот, но зато надёжный. Ты как?',
-        'привет': 'Здарова, братан! Рад тебя видеть, чё надо?',
-        'здравствуй': 'Здравствуй, брат! Чём могу помочь, скажи без проблем.',
-        'кто ты': 'Я такой пацан-бот, братан. Ищу инфу в интернете и отвечаю чётко и по делу. Вот такой я.',
-        'что ты умеешь': 'Я могу искать инфу в интернете, брат. Спроси что угодно — и я найду. Отвечаю чётко и по делу, без воды.',
-        'что это': 'Это сайт для автоответчика, братан. Тут можно зарегаться и общаться с ботом. Всё просто, как три рубля.',
-        'спасибо': 'Да не за что, братан! Всегда рад помочь, обращайся.',
-        'пока': 'Давай, брат! Если что — я тут, не стесняйся.',
-        'кто создал': 'Меня сделал Barberzhon, пацан. Он и настроил всё. Красава, короче.',
-        'что такое': 'Слушай, братан, давай конкретнее. Что именно тебя интересует? Я найду инфу по любому вопросу.',
-        'сколько': 'Короче, брат, давай конкретнее — сколько чего? Я поищу в интернете и скажу чётко.',
-    };
-    async function searchWeb(query) {
-        for (const engine of SEARCH_ENGINES) {
-            try {
-                const resp = await fetch(engine + encodeURIComponent(query), {
-                    headers: { 'Accept': 'text/html' }
-                });
-                if (resp.ok) {
-                    const html = await resp.text();
-                    const parser = new DOMParser();
-                    const doc = parser.parseFromString(html, 'text/html');
-                    const results = [];
-                    const items = doc.querySelectorAll('.result, .search-result, [class*="result"], article, .card');
-                    items.forEach((item, i) => {
-                        if (i >= 5) return;
-                        const title = item.querySelector('a')?.textContent || item.querySelector('h3, h2, .title')?.textContent || '';
-                        const snippet = item.querySelector('p, .snippet, .content, .description')?.textContent || '';
-                        const url = item.querySelector('a')?.href || '';
-                        if (title && title.length > 3) {
-                            results.push({ title: title.trim(), snippet: snippet.trim().substring(0, 200), url: url });
-                        }
                     });
                     if (results.length > 0) return results;
                 }
@@ -327,7 +293,6 @@
         summary += '\nВот такая инфа, брат. Если нужно подробнее — гугли по ссылкам выше, всё чисто.';
         return summary;
     }
-    const aiReplies = ['Здарова, братан! Чем помочь?', 'Да, пацан, я на связи. Говори.', 'Красава, что надо?', 'Без проблем, решим вопрос.', 'Чётко сказано, бро!', 'Так и делаю, не переживай.', 'Окей, понял тебя, пацан.', 'Да ты сам знаешь, как оно.', 'Короче, всё будет ок.', 'Не парься, я рядом.', 'Сказано — сделано, брат.', 'Ну ты даёшь, прям пацан!', 'Вот это по-мужски!', 'Ты чё, серьёзно? Ладно, договорились.', 'Красавчик, ты сам допер.', 'Я за тебя, братан, всегда.', 'Всё по-честному, без проблем.', 'Ну ты и даете, бро!', 'Ладно, погнали, пацан.', 'Всё чисто, как у нас договорились.'];
     async function sendAiMessage() {
         const input = document.getElementById('chatInput');
         const messages = document.getElementById('chatMessages');
@@ -341,35 +306,24 @@
         input.value = '';
         sendBtn.disabled = true;
         messages.scrollTop = messages.scrollHeight;
-        for (const key in KNOWLEDGE) {
-            if (text.includes(key)) {
-                const botDiv = document.createElement('div');
-                botDiv.className = 'chat-msg bot';
-                botDiv.innerHTML = '<div class="chat-bubble">' + KNOWLEDGE[key] + '</div>';
-                messages.appendChild(botDiv);
-                messages.scrollTop = messages.scrollHeight;
-                sendBtn.disabled = false;
-                return;
+        let found = false;
+        for (const item of KNOWLEDGE) {
+            for (const key of item.keys) {
+                if (text.includes(key)) {
+                    const botDiv = document.createElement('div');
+                    botDiv.className = 'chat-msg bot';
+                    botDiv.innerHTML = '<div class="chat-bubble">' + item.ans + '</div>';
+                    messages.appendChild(botDiv);
+                    found = true;
+                    break;
+                }
             }
+            if (found) break;
         }
-        const loadingDiv = document.createElement('div');
-        loadingDiv.className = 'chat-msg bot';
-        loadingDiv.innerHTML = '<div class="chat-bubble">Ищу инфу, братан...</div>';
-        messages.appendChild(loadingDiv);
-        messages.scrollTop = messages.scrollHeight;
-        try {
-            const results = await searchWeb(text);
-            messages.removeChild(loadingDiv);
-            const reply = summarizeResults(results, text);
+        if (!found) {
             const botDiv = document.createElement('div');
             botDiv.className = 'chat-msg bot';
-            botDiv.innerHTML = '<div class="chat-bubble">' + reply.replace(/\n/g, '<br>') + '</div>';
-            messages.appendChild(botDiv);
-        } catch (e) {
-            messages.removeChild(loadingDiv);
-            const botDiv = document.createElement('div');
-            botDiv.className = 'chat-msg bot';
-            botDiv.innerHTML = '<div class="chat-bubble">Эх, братан, что-то не получилось поискать. Попробуй позже, ок?</div>';
+            botDiv.innerHTML = '<div class="chat-bubble">Братан, я пока не знаю, как на это ответить. Но я учусь! Попробуй спросить по-другому.</div>';
             messages.appendChild(botDiv);
         }
         messages.scrollTop = messages.scrollHeight;
