@@ -267,10 +267,51 @@
     function closeAiChat() { document.getElementById('chatOverlay').classList.remove('active'); }
     function openSupport() { document.getElementById('supportOverlay').classList.add('active'); }
     function closeSupport() { document.getElementById('supportOverlay').classList.remove('active'); }
+    const SEARCH_ENGINES = [
+        'https://searx.be/search?q=',
+        'https://search.sapti.me/search?q=',
+        'https://priv.au/search?q=',
+        'https://searx.tiekoetter.com/search?q='
+    ];
+    async function searchWeb(query) {
+        for (const engine of SEARCH_ENGINES) {
+            try {
+                const resp = await fetch(engine + encodeURIComponent(query) + '&format=json', {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data.results && data.results.length > 0) {
+                        return data.results.slice(0, 5).map(r => ({
+                            title: r.title || '',
+                            snippet: r.content || '',
+                            url: r.url || ''
+                        }));
+                    }
+                }
+            } catch (e) { continue; }
+        }
+        return null;
+    }
+    function summarizeResults(results, query) {
+        if (!results || results.length === 0) {
+            return 'Слушай, братан, я поискал по всем источникам, но ничего чёткого не нашёл. Попробуй переформулировать вопрос, ок?';
+        }
+        let snippets = results.map(r => r.snippet).filter(s => s.length > 30);
+        if (snippets.length === 0) snippets = results.map(r => r.title);
+        let summary = 'Короче, пацан, я нашёл инфу по твоему запросу "' + query + '". ';
+        summary += 'Вот что говорят источники:\n\n';
+        results.forEach((r, i) => {
+            summary += (i + 1) + '. ' + (r.snippet || r.title) + '\n';
+        });
+        summary += '\nВот такая инфа, брат. Если нужно подробнее — гугли по ссылкам выше, всё чисто.';
+        return summary;
+    }
     const aiReplies = ['Здарова, братан! Чем помочь?', 'Да, пацан, я на связи. Говори.', 'Красава, что надо?', 'Без проблем, решим вопрос.', 'Чётко сказано, бро!', 'Так и делаю, не переживай.', 'Окей, понял тебя, пацан.', 'Да ты сам знаешь, как оно.', 'Короче, всё будет ок.', 'Не парься, я рядом.', 'Сказано — сделано, брат.', 'Ну ты даёшь, прям пацан!', 'Вот это по-мужски!', 'Ты чё, серьёзно? Ладно, договорились.', 'Красавчик, ты сам допер.', 'Я за тебя, братан, всегда.', 'Всё по-честному, без проблем.', 'Ну ты и даете, бро!', 'Ладно, погнали, пацан.', 'Всё чисто, как у нас договорились.'];
-    function sendAiMessage() {
+    async function sendAiMessage() {
         const input = document.getElementById('chatInput');
         const messages = document.getElementById('chatMessages');
+        const sendBtn = document.querySelector('.chat-send-btn');
         const text = input.value.trim();
         if (!text) return;
         const userDiv = document.createElement('div');
@@ -278,14 +319,30 @@
         userDiv.innerHTML = '<div class="chat-bubble">' + text.replace(/</g, '&lt;') + '</div>';
         messages.appendChild(userDiv);
         input.value = '';
+        sendBtn.disabled = true;
         messages.scrollTop = messages.scrollHeight;
-        setTimeout(() => {
+        const loadingDiv = document.createElement('div');
+        loadingDiv.className = 'chat-msg bot';
+        loadingDiv.innerHTML = '<div class="chat-bubble">Ищу инфу, братан...</div>';
+        messages.appendChild(loadingDiv);
+        messages.scrollTop = messages.scrollHeight;
+        try {
+            const results = await searchWeb(text);
+            const reply = summarizeResults(results, text);
+            messages.removeChild(loadingDiv);
             const botDiv = document.createElement('div');
             botDiv.className = 'chat-msg bot';
-            botDiv.innerHTML = '<div class="chat-bubble">' + aiReplies[Math.floor(Math.random() * aiReplies.length)] + '</div>';
+            botDiv.innerHTML = '<div class="chat-bubble">' + reply.replace(/\n/g, '<br>') + '</div>';
             messages.appendChild(botDiv);
-            messages.scrollTop = messages.scrollHeight;
-        }, 800 + Math.random() * 1200);
+        } catch (e) {
+            messages.removeChild(loadingDiv);
+            const botDiv = document.createElement('div');
+            botDiv.className = 'chat-msg bot';
+            botDiv.innerHTML = '<div class="chat-bubble">Эх, братан, что-то не получилось поискать. Попробуй позже, ок?</div>';
+            messages.appendChild(botDiv);
+        }
+        messages.scrollTop = messages.scrollHeight;
+        sendBtn.disabled = false;
     }
     document.getElementById('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAiMessage(); });
     </script>
