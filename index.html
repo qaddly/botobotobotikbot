@@ -51,6 +51,14 @@
         .support-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(139,0,0,0.4); }
         .support-btn:active { transform: scale(0.95); }
         .support-btn svg { width: 28px; height: 28px; fill: #fff; }
+        .support-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; z-index: 20000; display: none; flex-direction: column; align-items: center; justify-content: center; }
+        .support-overlay.active { display: flex; }
+        .support-overlay h2 { font-size: clamp(20px, 5vw, 32px); font-weight: 700; color: #8B0000; text-align: center; padding: 0 30px; margin-bottom: 40px; line-height: 1.4; }
+        .support-telegram { display: inline-flex; align-items: center; padding: 16px 40px; background: #2AABEE; color: #fff; text-decoration: none; border-radius: 16px; font-size: 20px; font-weight: 600; transition: all 0.2s ease; }
+        .support-telegram:hover { background: #1e9fd8; transform: scale(1.05); }
+        .support-telegram:active { transform: scale(0.95); }
+        .support-close { position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 32px; color: #8B0000; cursor: pointer; opacity: 0.5; transition: opacity 0.2s; }
+        .support-close:hover { opacity: 1; }
         .ai-btn:hover { background: #f0f0f0; transform: scale(1.05); }
         .ai-btn:active { transform: scale(0.95); }
         .ai-btn span.emoji { font-size: 22px; }
@@ -92,7 +100,7 @@
         <span class="emoji">🤖</span>
         <span>AI agent</span>
     </button>
-    <button class="support-btn" id="supportBtn" style="display:none;">
+    <button class="support-btn" id="supportBtn" onclick="openSupport()" style="display:none;">
         <svg viewBox="0 0 24 24"><path d="M12 1c-4.97 0-9 4.03-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7c0-4.97-4.03-9-9-9z"/></svg>
     </button>
     <div class="modal-overlay" id="modalOverlay">
@@ -122,6 +130,11 @@
                 <button class="chat-send-btn" onclick="sendAiMessage()">→</button>
             </div>
         </div>
+    </div>
+    <div class="support-overlay" id="supportOverlay">
+        <button class="support-close" onclick="closeSupport()">✕</button>
+        <h2>За обратной связью обращайся сюда</h2>
+        <a href="https://t.me/TringBri" target="_blank" class="support-telegram">@tringbri</a>
     </div>
     <script>
     const USERS_KEY = 'all_users';
@@ -227,6 +240,8 @@
     function hideOverlay() { document.getElementById('overlay').classList.remove('active'); }
     function openAiChat() { document.getElementById('chatOverlay').classList.add('active'); document.getElementById('chatInput').focus(); }
     function closeAiChat() { document.getElementById('chatOverlay').classList.remove('active'); }
+    function openSupport() { document.getElementById('supportOverlay').classList.add('active'); }
+    function closeSupport() { document.getElementById('supportOverlay').classList.remove('active'); }
     const aiReplies = ['Здарова, братан! Чем помочь?', 'Да, пацан, я на связи. Говори.', 'Красава, что надо?', 'Без проблем, решим вопрос.', 'Чётко сказано, бро!', 'Так и делаю, не переживай.', 'Окей, понял тебя, пацан.', 'Да ты сам знаешь, как оно.', 'Короче, всё будет ок.', 'Не парься, я рядом.', 'Сказано — сделано, брат.', 'Ну ты даёшь, прям пацан!', 'Вот это по-мужски!', 'Ты чё, серьёзно? Ладно, договорились.', 'Красавчик, ты сам допер.', 'Я за тебя, братан, всегда.', 'Всё по-честному, без проблем.', 'Ну ты и даете, бро!', 'Ладно, погнали, пацан.', 'Всё чисто, как у нас договорились.'];
     function sendAiMessage() {
         const input = document.getElementById('chatInput');
