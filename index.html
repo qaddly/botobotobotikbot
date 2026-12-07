@@ -265,6 +265,46 @@
     function closeAiChat() { document.getElementById('chatOverlay').classList.remove('active'); }
     function openSupport() { document.getElementById('supportOverlay').classList.add('active'); }
     function closeSupport() { document.getElementById('supportOverlay').classList.remove('active'); }
+    async function searchWeb(query) {
+        try {
+            const url = 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(query);
+            const resp = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(url), {
+                signal: AbortSignal.timeout(8000)
+            });
+            if (!resp.ok) return null;
+            const html = await resp.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const results = [];
+            const snippets = doc.querySelectorAll('.result__snippet, .snippet, [class*="snippet"]');
+            const titles = doc.querySelectorAll('.result__title, .result-title, h2, h3, [class*="title"]');
+            const links = doc.querySelectorAll('.result__url, a[href]');
+            for (let i = 0; i < Math.min(snippets.length, 5); i++) {
+                results.push({
+                    title: (titles[i] ? titles[i].textContent.trim() : '').substring(0, 100),
+                    snippet: (snippets[i] ? snippets[i].textContent.trim() : '').substring(0, 250),
+                    url: (links[i] ? links[i].href : '').substring(0, 200)
+                });
+            }
+            if (results.length > 0) return results;
+        } catch (e) { console.log('Search failed:', e); }
+        return null;
+    }
+    function formatSearchReply(results, query) {
+        if (!results || results.length === 0) {
+            return 'Слушай, братан, я поискал по всем источникам, но ничего чёткого не нашёл. Попробуй переформулировать вопрос, ок?';
+        }
+        let reply = 'Короче, пацан, я нашёл инфу по "' + query + '". Вот что говорят источники:\n\n';
+        results.forEach((r, i) => {
+            if (r.snippet && r.snippet.length > 10) {
+                reply += (i + 1) + '. ' + r.snippet + '\n';
+            }
+        });
+        if (results.length > 1) {
+            reply += '\nВот такая инфа, брат. Если нужно подробнее — гугли по ссылкам выше, всё чисто.';
+        }
+        return reply;
+    }
     const loader = document.getElementById('loader');
     const observer = new MutationObserver(() => {
         if (!loader || loader.classList.contains('hidden')) {
@@ -341,10 +381,26 @@
             if (found) break;
         }
         if (!found) {
-            const botDiv = document.createElement('div');
-            botDiv.className = 'chat-msg bot';
-            botDiv.innerHTML = '<div class="chat-bubble">Братан, я пока не знаю, как на это ответить. Но я учусь! Попробуй спросить по-другому.</div>';
-            messages.appendChild(botDiv);
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'chat-msg bot';
+            loadingDiv.innerHTML = '<div class="chat-bubble">Ищу инфу, братан...</div>';
+            messages.appendChild(loadingDiv);
+            messages.scrollTop = messages.scrollHeight;
+            try {
+                const results = await searchWeb(text);
+                messages.removeChild(loadingDiv);
+                const reply = formatSearchReply(results, text);
+                const botDiv = document.createElement('div');
+                botDiv.className = 'chat-msg bot';
+                botDiv.innerHTML = '<div class="chat-bubble">' + reply.replace(/\n/g, '<br>') + '</div>';
+                messages.appendChild(botDiv);
+            } catch (e) {
+                messages.removeChild(loadingDiv);
+                const botDiv = document.createElement('div');
+                botDiv.className = 'chat-msg bot';
+                botDiv.innerHTML = '<div class="chat-bubble">Эх, братан, не получилось поискать. Попробуй позже.</div>';
+                messages.appendChild(botDiv);
+            }
         }
         messages.scrollTop = messages.scrollHeight;
         sendBtn.disabled = false;
