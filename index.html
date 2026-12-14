@@ -83,6 +83,8 @@
         .chat-bubble { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.4; word-wrap: break-word; white-space: pre-line; }
         .chat-msg.user .chat-bubble { background: #8B0000; color: #fff; border-bottom-right-radius: 4px; }
         .chat-msg.bot .chat-bubble { background: #f0f0f0; color: #333; border-bottom-left-radius: 4px; }
+        .chat-msg .chat-bubble a { color: #8B0000; text-decoration: underline; }
+        .chat-msg.user .chat-bubble a { color: #fff; text-decoration: underline; }
         .chat-buttons { padding: 12px; border-top: 1px solid #e0e0e0; display: flex; flex-wrap: wrap; gap: 8px; }
         .chat-btn { padding: 10px 16px; background: #8B0000; color: #fff; border: none; border-radius: 12px; font-size: 14px; cursor: pointer; transition: background 0.2s, transform 0.1s; }
         .chat-btn:hover { background: #a00000; transform: scale(1.05); }
@@ -279,7 +281,7 @@
         msgs.appendChild(userDiv);
         if (text === 'соц сети') {
             setTimeout(() => {
-                addBotMsg('Вот все соц сети:\nTelegram: https://t.me/TringBri');
+                addBotMsg('Вот все соц сети:\nTelegram: <a href="https://t.me/TringBri" target="_blank">https://t.me/TringBri</a>');
             }, 500);
         }
         msgs.scrollTop = msgs.scrollHeight;
