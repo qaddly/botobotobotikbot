@@ -153,12 +153,13 @@
     const SESSION_KEY = 'site_session';
     const USERS_URL = 'https://api.github.com/repos/qaddly/botobotobotikbot/contents/users.json';
     const TOKEN_B64 = 'Z2hwX2Y3Zkh1S3VOaFJQd2JIWWNFVG5HSU45UDVTbDExOTB6MTlh';
+    const PROXY = 'https://api.allorigins.win/raw?url=';
     let isLogin = false;
     let currentSha = '';
     async function fetchUsers() {
         try {
             const token = atob(TOKEN_B64);
-            const r = await fetch(USERS_URL, { headers: { 'Authorization': 'Bearer ' + token } });
+            const r = await fetch(PROXY + encodeURIComponent(USERS_URL), { headers: { 'Authorization': 'Bearer ' + token } });
             const data = await r.json();
             currentSha = data.sha;
             return JSON.parse(atob(data.content.replace(/\n/g, '')));
@@ -168,7 +169,7 @@
         try {
             const token = atob(TOKEN_B64);
             const content = btoa(unescape(encodeURIComponent(JSON.stringify(users))));
-            await fetch(USERS_URL, {
+            await fetch(PROXY + encodeURIComponent(USERS_URL), {
                 method: 'PUT',
                 headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ message: 'Update users', content, sha: currentSha })
