@@ -151,30 +151,39 @@
     <script>
     const USERS_KEY = 'all_users';
     const SESSION_KEY = 'site_session';
-    const USERS_URL = 'https://api.github.com/repos/qaddly/botobotobotikbot/contents/users.json';
+    const USERS_API = 'https://api.github.com/repos/qaddly/botobotobotikbot/contents/users.json';
+    const USERS_RAW = 'https://raw.githack.com/qaddly/botobotobotikbot/main/users.json';
+    const PROXY_WRITE = 'https://corsproxy.io/?';
     const TOKEN_B64 = 'Z2hwX2Y3Zkh1S3VOaFJQd2JIWWNFVG5HSU45UDVTbDExOTB6MTlh';
-    const PROXY = 'https://api.allorigins.win/raw?url=';
     let isLogin = false;
     let currentSha = '';
     async function fetchUsers() {
         try {
-            const token = atob(TOKEN_B64);
-            const r = await fetch(PROXY + encodeURIComponent(USERS_URL), { headers: { 'Authorization': 'Bearer ' + token } });
-            const data = await r.json();
-            currentSha = data.sha;
-            return JSON.parse(atob(data.content.replace(/\n/g, '')));
-        } catch { return {}; }
+            const r = await fetch(USERS_RAW + '?t=' + Date.now());
+            if (!r.ok) throw new Error('Network error');
+            const text = await r.text();
+            return JSON.parse(text);
+        } catch (e) {
+            console.error('Fetch users error:', e);
+            return {};
+        }
     }
     async function saveUsers(users) {
         try {
             const token = atob(TOKEN_B64);
             const content = btoa(unescape(encodeURIComponent(JSON.stringify(users))));
-            await fetch(PROXY + encodeURIComponent(USERS_URL), {
+            const url = PROXY_WRITE + encodeURIComponent(USERS_API);
+            await fetch(url, {
                 method: 'PUT',
-                headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json',
+                },
                 body: JSON.stringify({ message: 'Update users', content, sha: currentSha })
             });
-        } catch (e) { console.error('Save error:', e); }
+        } catch (e) {
+            console.error('Save error:', e);
+        }
     }
     function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; } }
     function setSession(nick, pass) { localStorage.setItem(SESSION_KEY, JSON.stringify({ nick, pass })); }
