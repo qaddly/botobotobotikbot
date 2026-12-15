@@ -336,6 +336,17 @@
         window.logout = window.logoutFirebase;
         window.deleteAccount = window.deleteAccountFirebase;
         window.showAccounts = window.showAccountsFirebase;
+
+        // Show support button after loader
+        const loader = document.getElementById('loader');
+        const observer = new MutationObserver(() => {
+            if (!loader || loader.classList.contains('hidden')) {
+                document.getElementById('supportBtn').style.display = 'flex';
+                document.getElementById('infoBotBtn').classList.add('visible');
+                observer.disconnect();
+            }
+        });
+        observer.observe(loader, { attributes: true, attributeFilter: ['class'] });
     </script>
 </body>
 </html>
