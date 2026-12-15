@@ -120,6 +120,7 @@
             <div class="chat-messages" id="chatMessages"></div>
             <div class="chat-buttons" id="chatButtons">
                 <button class="chat-btn" onclick="sendChatMessage('соц сети')">📱 Соц сети</button>
+                <button class="chat-btn" onclick="sendChatMessage('информация о сайте')">ℹ️ Информация о сайте</button>
             </div>
         </div>
     </div>
@@ -188,6 +189,11 @@
         if (text === 'соц сети') {
             setTimeout(() => {
                 addBotMsg('Вот все соц сети:\nTelegram: <a href="https://t.me/TringBri" target="_blank">https://t.me/TringBri</a>');
+            }, 500);
+        }
+        if (text === 'информация о сайте') {
+            setTimeout(() => {
+                addBotMsg('Бот был сделан barberzhonом для того чтобы стать знаменитым!\nСайт будет развиваться и из этого говнеца он станет величайшим изделием!');
             }, 500);
         }
         msgs.scrollTop = msgs.scrollHeight;
