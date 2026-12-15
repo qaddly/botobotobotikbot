@@ -327,6 +327,10 @@
             document.getElementById('accountsModal').classList.add('active');
         };
 
+        window.closeAccounts = function() {
+            document.getElementById('accountsModal').classList.remove('active');
+        };
+
         // Expose original functions
         window.submitForm = window.submitFirebaseForm;
         window.logout = window.logoutFirebase;
