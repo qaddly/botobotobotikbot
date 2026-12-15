@@ -151,79 +151,42 @@
     <script>
     const USERS_KEY = 'all_users';
     const SESSION_KEY = 'site_session';
-    const USERS_API = 'https://api.github.com/repos/qaddly/botobotobotikbot/contents/users.json';
-    const USERS_RAW = 'https://raw.githack.com/qaddly/botobotobotikbot/main/users.json';
-    const PROXY_WRITE = 'https://api.codetabs.com/v1/proxy/?quest=';
-    const TOKEN_B64 = 'Z2hwX2Y3Zkh1S3VOaFJQd2JIWWNFVG5HSU45UDVTbDExOTB6MTlh';
     let isLogin = false;
-    let currentSha = '';
-    async function fetchUsers() {
-        try {
-            const r = await fetch(USERS_RAW + '?t=' + Date.now());
-            if (!r.ok) throw new Error('Network error');
-            const text = await r.text();
-            return JSON.parse(text);
-        } catch (e) {
-            console.error('Fetch users error:', e);
-            return {};
-        }
-    }
-    async function getSha() {
-        try {
-            const token = atob(TOKEN_B64);
-            const url = PROXY_WRITE + encodeURIComponent(USERS_API);
-            const r = await fetch(url, {
-                headers: { 'Authorization': 'Bearer ' + token }
-            });
-            const data = await r.json();
-            currentSha = data.sha;
-            localStorage.setItem('users_sha', currentSha);
-            return currentSha;
-        } catch (e) {
-            console.error('Get SHA error:', e);
-            return localStorage.getItem('users_sha') || '';
-        }
-    }
-    async function saveUsers(users) {
-        try {
-            const token = atob(TOKEN_B64);
-            const content = btoa(unescape(encodeURIComponent(JSON.stringify(users))));
-            const sha = currentSha || localStorage.getItem('users_sha') || '';
-            const url = PROXY_WRITE + encodeURIComponent(USERS_API);
-            await fetch(url, {
-                method: 'PUT',
-                headers: {
-                    'Authorization': 'Bearer ' + token,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ message: 'Update users', content, sha: sha })
-            });
-        } catch (e) {
-            console.error('Save error:', e);
-        }
-    }
+    function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); } catch { return {}; } }
+    function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
     function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; } }
     function setSession(nick, pass) { localStorage.setItem(SESSION_KEY, JSON.stringify({ nick, pass })); }
     function clearSession() { localStorage.removeItem(SESSION_KEY); }
-    async function initApp() {
-        setTimeout(() => { document.getElementById('loader').classList.add('hidden'); document.getElementById('header').classList.add('visible'); setTimeout(() => { document.getElementById('loader').remove(); }, 500); }, 3000);
-        const session = getSession();
-        if (session) {
-            document.getElementById('headerNick').textContent = session.nick;
-            document.getElementById('headerNick').style.display = 'block';
-        } else {
+    setTimeout(() => { document.getElementById('loader').classList.add('hidden'); document.getElementById('header').classList.add('visible'); setTimeout(() => { document.getElementById('loader').remove(); }, 500); }, 3000);
+    const session = getSession();
+    if (session) {
+        document.getElementById('headerNick').textContent = session.nick;
+        document.getElementById('headerNick').style.display = 'block';
+    } else {
+        const users = getUsers();
+        let found = false;
+        for (const k in users) {
+            if (users[k] && users[k].nick) {
+                setSession(users[k].nick, users[k].password);
+                document.getElementById('headerNick').textContent = users[k].nick;
+                document.getElementById('headerNick').style.display = 'block';
+                found = true;
+                break;
+            }
+        }
+        if (!found) { 
             isLogin = false;
             document.getElementById('modalTitle').textContent = 'Регистрация';
             document.getElementById('modalDesc').textContent = 'Придумайте никнейм и пароль';
             document.getElementById('submitBtn').textContent = 'Зарегистрироваться';
             document.getElementById('switchLink').textContent = 'Уже есть аккаунт? Войти';
-            setTimeout(() => { document.getElementById('modalOverlay').classList.add('active'); }, 3500);
+            setTimeout(() => { document.getElementById('modalOverlay').classList.add('active'); }, 3500); 
         }
     }
     document.getElementById('nickInput').addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); document.getElementById('passInput').focus(); } if (e.key === 'Enter') submitForm(); });
     document.getElementById('passInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitForm(); });
     function toggleMode() { isLogin = !isLogin; document.getElementById('modalTitle').textContent = isLogin ? 'Вход' : 'Регистрация'; document.getElementById('modalDesc').textContent = isLogin ? 'Введите никнейм и пароль' : 'Придумайте никнейм и пароль'; document.getElementById('submitBtn').textContent = isLogin ? 'Войти' : 'Зарегистрироваться'; document.getElementById('modalError').textContent = ''; document.getElementById('switchLink').textContent = isLogin ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти'; }
-    async function submitForm() {
+    function submitForm() {
         const nick = document.getElementById('nickInput').value.trim();
         const pass = document.getElementById('passInput').value;
         const err = document.getElementById('modalError');
@@ -235,8 +198,8 @@
         if (!pass) { err.textContent = 'Введите пароль'; return; }
         if (pass.length < 4) { err.textContent = 'Минимум 4 символа'; return; }
         btn.disabled = true;
-        try {
-            const users = await fetchUsers();
+        setTimeout(() => {
+            const users = getUsers();
             const key = nick.toLowerCase();
             if (isLogin) {
                 if (!users[key]) { err.textContent = 'Пользователь не найден'; btn.disabled = false; return; }
@@ -252,7 +215,7 @@
                 if (users[key]) { err.textContent = 'Этот ник уже занят'; btn.disabled = false; return; }
                 if (Object.keys(users).length >= 2) { err.textContent = 'Максимум 2 аккаунта'; btn.disabled = false; return; }
                 users[key] = { nick: nick, password: pass };
-                await saveUsers(users);
+                saveUsers(users);
                 setSession(nick, pass);
                 document.getElementById('headerNick').textContent = nick;
                 document.getElementById('headerNick').style.display = 'block';
@@ -261,24 +224,21 @@
                 document.getElementById('passInput').value = '';
                 btn.disabled = false;
             }
-        } catch (e) {
-            err.textContent = 'Ошибка сети, попробуй позже';
-            btn.disabled = false;
-        }
+        }, 500);
     }
     function toggleNickMenu() { document.getElementById('nickMenu').classList.toggle('active'); }
     function logout() { clearSession(); document.getElementById('headerNick').style.display = 'none'; document.getElementById('nickMenu').classList.remove('active'); isLogin = false; document.getElementById('modalTitle').textContent = 'Регистрация'; document.getElementById('modalDesc').textContent = 'Придумайте никнейм и пароль'; document.getElementById('submitBtn').textContent = 'Зарегистрироваться'; document.getElementById('switchLink').textContent = 'Уже есть аккаунт? Войти'; setTimeout(() => { document.getElementById('modalOverlay').classList.add('active'); }, 200); }
-    async function deleteAccount() {
+    function deleteAccount() {
         const session = getSession();
         if (!session) return;
         const key = session.nick.toLowerCase();
-        const users = await fetchUsers();
+        const users = getUsers();
         delete users[key];
-        await saveUsers(users);
+        saveUsers(users);
         logout();
     }
-    async function showAccounts() {
-        const users = await fetchUsers();
+    function showAccounts() {
+        const users = getUsers();
         const keys = Object.keys(users);
         const list = document.getElementById('accountsList');
         list.innerHTML = '';
@@ -334,7 +294,6 @@
         }
     });
     observer.observe(loader, { attributes: true, attributeFilter: ['class'] });
-    getSha().then(() => initApp());
     </script>
 </body>
 </html>
