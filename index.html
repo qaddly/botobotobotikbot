@@ -18,6 +18,8 @@
         .nick-menu-btn:hover { background: #f5f5f5; }
         .nick-menu-btn.danger { color: #8B0000; }
         .nick-menu-btn.danger:hover { background: #fff0f0; }
+        .theme-btn { display: block; width: 100%; padding: 10px 20px; border: none; background: none; font-size: 15px; color: #333; cursor: pointer; text-align: center; transition: background 0.2s ease; font-family: sans-serif; }
+        .theme-btn:hover { background: #f5f5f5; }
         .header-icon { width: 32px; height: 32px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; margin-left: auto; margin-right: 20px; transition: background 0.3s ease, transform 0.2s ease; user-select: none; }
         .header-icon:hover { background: rgba(255,255,255,0.25); transform: scale(1.1); }
         .header-icon svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -94,6 +96,35 @@
         .support-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(139,0,0,0.4); }
         .support-btn:active { transform: scale(0.95); }
         .support-btn svg { width: 28px; height: 28px; fill: #fff; }
+        body.dark { background: #0a0a1a; }
+        body.dark .loader { background: #0a0a1a; }
+        body.dark .loader .spinner { border-color: #1a1a3a; border-top-color: #4a4aff; }
+        body.dark .modal-overlay { background: rgba(0,0,0,0.8); }
+        body.dark .modal { background: #1a1a2e; }
+        body.dark .modal h2 { color: #4a4aff; }
+        body.dark .modal p { color: #aaa; }
+        body.dark .modal input { background: #16213e; border-color: #1a1a3a; color: #fff; }
+        body.dark .modal input::placeholder { color: #666; }
+        body.dark .modal-switch a { color: #4a4aff; }
+        body.dark .overlay { background: #0a0a1a; }
+        body.dark .overlay-text { color: #4a4aff; }
+        body.dark .support-overlay { background: #0a0a1a; }
+        body.dark .support-overlay h2 { color: #4a4aff; }
+        body.dark .accounts-modal { background: rgba(0,0,0,0.8); }
+        body.dark .accounts-box { background: #1a1a2e; }
+        body.dark .accounts-box h3 { color: #4a4aff; }
+        body.dark .accounts-list div { border-color: #1a1a3a; color: #ccc; }
+        body.dark .chat-overlay { background: rgba(0,0,0,0.8); }
+        body.dark .chat-box { background: #1a1a2e; }
+        body.dark .chat-messages { background: #0a0a1a; }
+        body.dark .chat-msg.bot .chat-bubble { background: #16213e; color: #ccc; }
+        body.dark .chat-input-wrap { border-color: #1a1a3a; }
+        body.dark .chat-input-wrap input { background: #16213e; border-color: #1a1a3a; color: #fff; }
+        body.dark .nick-menu { background: #1a1a2e; }
+        body.dark .nick-menu-btn { color: #ccc; }
+        body.dark .nick-menu-btn:hover { background: #16213e; }
+        body.dark .info-bot-btn { background: #1a1a2e; border: 1px solid #4a4aff; }
+        body.dark .support-btn { background: #1a1a2e; border: 1px solid #4a4aff; }
     </style>
 </head>
 <body>
@@ -105,6 +136,7 @@
             <button class="nick-menu-btn danger" onclick="logout()">Выйти</button>
             <button class="nick-menu-btn danger" onclick="deleteAccount()">Удалить аккаунт</button>
             <button class="nick-menu-btn" onclick="showAccounts()">Список аккаунтов</button>
+            <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️ Тема</button>
         </div>
         <div class="header-icon" id="iconBtn" onclick="showOverlay()">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -171,6 +203,16 @@
     function closeSupport() {
         document.getElementById('supportOverlay').classList.remove('active');
         document.getElementById('supportBtn').style.display = 'flex';
+    }
+    function toggleTheme() {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        document.getElementById('themeBtn').textContent = isDark ? '🌙 Тема' : '☀️ Тема';
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+    if (localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark');
+        document.getElementById('themeBtn').textContent = '🌙 Тема';
     }
     function openInfoBot() {
         document.getElementById('chatOverlay').classList.add('active');
