@@ -89,7 +89,7 @@
         .chat-btn { padding: 10px 16px; background: #8B0000; color: #fff; border: none; border-radius: 12px; font-size: 14px; cursor: pointer; transition: background 0.2s, transform 0.1s; }
         .chat-btn:hover { background: #a00000; transform: scale(1.05); }
         .chat-btn:active { transform: scale(0.95); }
-        .support-btn { position: fixed; bottom: 30px; left: 30px; width: 56px; height: 56px; background: #8B0000; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 99999; box-shadow: 0 4px 15px rgba(139,0,0,0.3); transition: all 0.2s ease; opacity: 0; pointer-events: none; }
+        .support-btn { position: fixed; bottom: 30px; left: 30px; width: 56px; height: 56px; background: #8B0000; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 999; box-shadow: 0 4px 15px rgba(139,0,0,0.3); transition: all 0.2s ease; opacity: 0; pointer-events: none; }
         .support-btn.visible { opacity: 1; pointer-events: auto; }
         .support-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(139,0,0,0.4); }
         .support-btn:active { transform: scale(0.95); }
@@ -164,8 +164,14 @@
     document.addEventListener('click', (e) => { const menu = document.getElementById('nickMenu'); const nick = document.getElementById('headerNick'); if (!menu.contains(e.target) && !nick.contains(e.target)) { menu.classList.remove('active'); } });
     function showOverlay() { document.getElementById('overlay').classList.add('active'); }
     function hideOverlay() { document.getElementById('overlay').classList.remove('active'); }
-    function openSupport() { document.getElementById('supportOverlay').classList.add('active'); }
-    function closeSupport() { document.getElementById('supportOverlay').classList.remove('active'); }
+    function openSupport() {
+        document.getElementById('supportOverlay').classList.add('active');
+        document.getElementById('supportBtn').style.display = 'none';
+    }
+    function closeSupport() {
+        document.getElementById('supportOverlay').classList.remove('active');
+        document.getElementById('supportBtn').style.display = 'flex';
+    }
     function openInfoBot() {
         document.getElementById('chatOverlay').classList.add('active');
         if (document.getElementById('chatMessages').children.length === 0) {
